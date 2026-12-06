@@ -1,0 +1,72 @@
+/* Each level of dust yellows a note's name in the file explorer more and scatters more specks over it. */
+.nav-file-title[data-dust] {
+  position: relative;
+  transition: color 0.6s ease, background-color 0.6s ease;
+}
+
+.nav-file-title[data-dust="1"] {
+  color: color-mix(in srgb, var(--nav-item-color) 75%, #b0893f);
+}
+
+.nav-file-title[data-dust="2"] {
+  color: color-mix(in srgb, var(--nav-item-color) 55%, #a07a35);
+  background-color: rgba(176, 137, 63, 0.05);
+}
+
+.nav-file-title[data-dust="3"] {
+  color: color-mix(in srgb, var(--nav-item-color) 40%, #8c6a2f);
+  background-color: rgba(176, 137, 63, 0.1);
+}
+
+.nav-file-title[data-dust]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(circle, rgba(130, 100, 55, 0.7) 0.8px, transparent 1.3px),
+    radial-gradient(circle, rgba(130, 100, 55, 0.55) 0.6px, transparent 1.1px),
+    radial-gradient(circle, rgba(150, 120, 70, 0.6) 1px, transparent 1.5px);
+  background-size: 29px 13px, 41px 19px, 53px 23px;
+  background-position: 4px 3px, 19px 9px, 33px 14px;
+  opacity: 0.3;
+}
+
+.nav-file-title[data-dust="2"]::after {
+  opacity: 0.6;
+}
+
+.nav-file-title[data-dust="3"]::after {
+  opacity: 0.9;
+  background-size: 17px 9px, 29px 13px, 37px 17px;
+}
+
+/* Opening a dusty note blows its specks off to the right and its name back to clean. */
+.nav-file-title.dusty-notes-blowing {
+  color: var(--nav-item-color);
+  background-color: transparent;
+}
+
+.nav-file-title.dusty-notes-blowing::after {
+  animation: dusty-notes-blow 0.9s ease-in forwards;
+}
+
+@keyframes dusty-notes-blow {
+  30% {
+    transform: translate(6px, -1px);
+  }
+
+  to {
+    transform: translate(80px, -14px) scale(1.2);
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-file-title.dusty-notes-blowing::after {
+    animation: none;
+    opacity: 0;
+  }
+}
