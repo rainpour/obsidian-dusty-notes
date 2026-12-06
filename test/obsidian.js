@@ -24,8 +24,16 @@ class Notice {
 
 class PluginSettingTab {}
 class Setting {}
+class TFile {}
+
+class FuzzySuggestModal {
+  constructor(app) { this.app = app; }
+  setPlaceholder() {}
+}
+
+const Platform = { isMobile: false };
 
 // Runs at once, as tests needn't wait.
 const debounce = (fn) => fn;
 
-module.exports = { Notice, Plugin, PluginSettingTab, Setting, debounce };
+module.exports = { FuzzySuggestModal, Notice, Platform, Plugin, PluginSettingTab, Setting, TFile, debounce };

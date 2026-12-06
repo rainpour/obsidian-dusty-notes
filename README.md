@@ -4,16 +4,31 @@ Notes you haven't opened in a while gather dust in Obsidian's file explorer. Ope
 
 - **Dust builds up.** A note gets a light dusting after 30 days without opening it. It's dustier after 90 days and thick with dust after 180.
 - **Opening a note cleans it.** The specks drift off and its name goes back to normal.
-- **Rediscover old notes.** The **Open a dusty note** command opens a random dusty one.
+- **Rediscover old notes.** **Open a dusty note** opens a random one and **List dusty notes** lists them all.
 - **It works from day one.** Until you've opened a note with the plugin on, its dust counts from when it last changed.
+
+## For docs
+
+A team can see which docs are out of date. Docs gather dust by when they last changed or were reviewed, not opened.
+
+- **Rules per folder.** For example, `Docs/` gathers dust 90 days after a doc changed, and your own notes 30 days after you opened them. The deepest folder's rule wins.
+- **Mark as reviewed.** A command and the file menu set `reviewed: 2026-12-07` in a note's properties, which clears its dust. A doc can be right without being edited.
+- **Dates in properties count.** `reviewed`, `updated` and `modified` all count as touching a note, so it works with plugins that keep a `modified` date.
+- **Never dusty.** Give a note `dust: never` to keep it clean, like a glossary.
+- **List dusty notes.** A command lists them, the dustiest first, with the days since each was touched and its `owner`.
+- **Git history.** Cloning or pulling with Git sets every file's modified date to that moment. With **Use Git history** on, notes count from their last commit. It's desktop only.
 
 ## Settings
 
-- **Dust starts after** sets the days without opening before a note gets dusty. Dust thickens at 3 and 6 times as long.
+- **Dust starts after** sets the days before a note gets dusty. Dust thickens at 3 and 6 times as long.
+- **Count from when a note was** opened or changed or reviewed.
+- **Folders** each have their own rule.
+- **Dates**, **Reviewed** and **Owner** name the properties the plugin reads and writes.
+- **Use Git history** counts notes from their last commit.
 
 ## Privacy
 
-When each note was last opened stays in the plugin's `data.json` in your vault. Nothing leaves your device.
+When each note was last opened stays in the plugin's `data.json` in your vault. Nothing leaves your device. Git history is read with your own `git`.
 
 ## Development
 

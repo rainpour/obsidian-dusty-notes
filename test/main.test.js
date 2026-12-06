@@ -19,15 +19,17 @@ const { Notice } = require('./obsidian');
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.now();
 
-// A vault of notes last changed the days ago, by path, with one file explorer of their titles.
-function fakePlugin(daysAgo, data) {
+// A vault of notes last changed the days ago, by path, with one file explorer of their titles, and their properties.
+function fakePlugin(daysAgo, data, properties = {}) {
   const files = Object.entries(daysAgo).map(([file, days]) => ({ path: file, extension: file.split('.').pop(), stat: { mtime: NOW - days * DAY } }));
   const items = Object.fromEntries(files.map((file) => [file.path, { file, selfEl: { dataset: {}, classList: new Set() } }]));
   items['Folder'] = { file: { path: 'Folder' }, selfEl: { dataset: {} } };
   Object.values(items).forEach(({ selfEl }) => { if (selfEl.classList) selfEl.classList.contains = selfEl.classList.has; });
   const opened = [];
   const app = {
-    vault: { on() {}, getMarkdownFiles: () => files.filter((file) => file.extension === 'md') },
+    vault: { on() {}, getMarkdownFiles: () => files.filter((file) => file.extension === 'md'), adapter: {} },
+    metadataCache: { on() {}, getFileCache: (file) => (properties[file.path] ? { frontmatter: properties[file.path] } : null) },
+    fileManager: { processFrontMatter: async (file, change) => change(properties[file.path] ??= {}) },
     workspace: {
       on() {},
       onLayoutReady: (fn) => fn(),
@@ -38,7 +40,7 @@ function fakePlugin(daysAgo, data) {
   const plugin = new DustyNotes(app);
   plugin.data = data;
   const dust = (file) => items[file].selfEl.dataset.dust;
-  return { plugin, items, files, opened, dust };
+  return { plugin, items, files, opened, dust, properties };
 }
 
 test('dust thickens at one three and six times the days', () => {
@@ -104,4 +106,65 @@ test('dusting the explorer again leaves a note blowing its dust off alone', asyn
   plugin.opened['Old.md'] = NOW;
   plugin.dustExplorer();
   assert.equal(dust('Old.md'), '3');
+});
+
+test('a date in its properties counts as touching a note, unless it says dust: never', async () => {
+  const { plugin, dust } = fakePlugin({ 'Reviewed.md': 400, 'Updated.md': 400, 'Never.md': 400, 'Old.md': 400 }, undefined, {
+    'Reviewed.md': { reviewed: new Date(NOW - 2 * DAY).toISOString().slice(0, 10) },
+    'Updated.md': { updated: new Date(NOW - 40 * DAY).toISOString(), reviewed: 'not a date' },
+    'Never.md': { dust: 'never' },
+    'Old.md': { modified: '2020-01-01' }
+  });
+  await plugin.onload();
+  assert.deepEqual(['Reviewed.md', 'Updated.md', 'Never.md', 'Old.md'].map(dust), [undefined, '1', undefined, '3']);
+});
+
+test("a folder's rule counts from when its notes changed, the deepest folder's winning", async () => {
+  const rules = [{ folder: 'Docs', by: 'changed', dustAfterDays: 90 }, { folder: 'Docs/API/', by: 'changed', dustAfterDays: 10 }];
+  const opened = { 'Docs/Guide.md': NOW, 'Docs/API/Call.md': NOW, 'Note.md': NOW };
+  const { plugin, files, dust } = fakePlugin({ 'Docs/Guide.md': 100, 'Docs/API/Call.md': 20, 'Docsish.md': 100, 'Note.md': 100 }, { settings: { rules }, opened });
+  await plugin.onload();
+  assert.deepEqual(['Docs/Guide.md', 'Docs/API/Call.md', 'Docsish.md', 'Note.md'].map(dust), ['1', '1', '2', undefined]);
+  plugin.noteOpened(files[0]);
+  assert.equal(dust('Docs/Guide.md'), '1');
+});
+
+test('marking a note as reviewed sets its property to today and blows its dust off', async () => {
+  const { plugin, files, properties, items, dust } = fakePlugin({ 'Doc.md': 400 }, { settings: { by: 'changed' } });
+  await plugin.onload();
+  items['Doc.md'].selfEl.classList = { add() {}, remove() {}, contains: () => false };
+  await plugin.markReviewed(files[0]);
+  const today = new Date();
+  assert.equal(properties['Doc.md'].reviewed, `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+  assert.equal(dust('Doc.md'), undefined);
+  assert.equal(plugin.levelOf(files[0]), 0);
+});
+
+test('lists dusty notes the dustiest first with their days and owner', async () => {
+  const { plugin } = fakePlugin({ 'Fresh.md': 1, 'Old.md': 40, 'Older.md': 400 }, undefined, { 'Older.md': { owner: 'Sam' } });
+  await plugin.onload();
+  const modal = new DustyNotes.DustyNotesModal(plugin.app, plugin);
+  assert.deepEqual(plugin.dustyNotes().map(([file, days]) => [file.path, days]), [['Older.md', 400], ['Old.md', 40]]);
+  assert.equal(modal.getItemText(plugin.dustyNotes()[0]), 'Older.md · 400 days · Sam');
+});
+
+test("reads when each of the vault's files was last committed, in a vault inside a repository", async () => {
+  const { execFileSync } = require('node:child_process');
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'dusty-'));
+  const commit = (date, file) => {
+    fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+    fs.writeFileSync(path.join(repo, file), date);
+    execFileSync('git', ['-C', repo, 'add', '-A']);
+    execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', date], { env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } });
+  };
+  execFileSync('git', ['init', '-q', repo]);
+  commit('2025-01-01T00:00:00Z', 'vault/Docs/Old é.md');
+  commit('2025-06-01T00:00:00Z', 'vault/New.md');
+  commit('2025-07-01T00:00:00Z', 'vault/Docs/Old é.md');
+  commit('2025-08-01T00:00:00Z', 'outside.md');
+  const times = await DustyNotes.gitTimes(path.join(repo, 'vault'));
+  assert.deepEqual(Object.fromEntries(times), { 'Docs/Old é.md': Date.parse('2025-07-01T00:00:00Z'), 'New.md': Date.parse('2025-06-01T00:00:00Z') });
+  fs.rmSync(repo, { recursive: true });
 });
