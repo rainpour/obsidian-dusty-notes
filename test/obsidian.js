@@ -14,6 +14,7 @@ class Plugin {
   addCommand(command) { this.commands.push(command); }
   registerEvent() {}
   registerInterval() {}
+  unload() { this.onunload?.(); this.unloaded = true; }
 }
 
 class Notice {

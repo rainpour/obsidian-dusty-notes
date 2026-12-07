@@ -4,6 +4,8 @@
 // can gather dust by when they were last changed or reviewed instead, for a team to see what's out of date.
 const { FuzzySuggestModal, Notice, Platform, Plugin, PluginSettingTab, Setting, TFile, debounce } = require('obsidian');
 
+// Dusty does all Dusty Notes does so with it on Dusty Notes stays off rather than both dusting each note.
+const STEPPED_ASIDE = 'Dusty Notes is off because Dusty is on and does all it does';
 const DAY = 24 * 60 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
 const DEFAULT_SETTINGS = {
@@ -59,6 +61,7 @@ async function gitTimes(base) {
 
 class DustyNotesPlugin extends Plugin {
   async onload() {
+    if (this.manifest?.id !== 'dusty' && this.app.plugins?.enabledPlugins?.has('dusty')) return void new Notice(STEPPED_ASIDE);
     const data = (await this.loadData()) ?? {};
     this.settings = { ...DEFAULT_SETTINGS, ...data.settings };
     // When each note was last opened in milliseconds by its path.
@@ -101,6 +104,12 @@ class DustyNotesPlugin extends Plugin {
   onunload() {
     this.titles().forEach(([, el]) => delete el.dataset.dust);
     this.clearNoteDust();
+  }
+
+  // Dusty turned on while Dusty Notes runs, which it does all of.
+  stepAside() {
+    new Notice(STEPPED_ASIDE);
+    this.unload();
   }
 
   // The rule of the deepest folder the note's in, or the vault's.

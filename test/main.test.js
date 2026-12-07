@@ -184,3 +184,22 @@ test("reads when each of the vault's files was last committed, in a vault inside
   assert.deepEqual(Object.fromEntries(times), { 'Docs/Old é.md': Date.parse('2025-07-01T00:00:00Z'), 'New.md': Date.parse('2025-06-01T00:00:00Z') });
   fs.rmSync(repo, { recursive: true });
 });
+
+test('stays off while Dusty is on, which does all it does, but runs inside Dusty', async () => {
+  const { plugin } = fakePlugin({ 'Old.md': 60 });
+  plugin.app.plugins = { enabledPlugins: new Set(['dusty']) };
+  await plugin.onload();
+  assert.equal(plugin.settings, undefined);
+  assert.match(Notice.messages.at(-1), /Dusty Notes is off because Dusty is on/);
+
+  const { plugin: inside, dust } = fakePlugin({ 'Old.md': 60 });
+  Object.assign(inside, { manifest: { id: 'dusty' } });
+  inside.app.plugins = { enabledPlugins: new Set(['dusty']) };
+  await inside.onload();
+  inside.dustExplorer();
+  assert.equal(dust('Old.md'), '1');
+
+  inside.stepAside();
+  assert.equal(inside.unloaded, true);
+  assert.equal(dust('Old.md'), undefined);
+});
