@@ -1,17 +1,3 @@
-/* Specks scattered at random over a tile wider than a row so dust doesn't repeat in a grid. */
-body {
-  --dusty-notes-light: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='331' height='41'><circle cx='149.7' cy='23.0' r='0.87' fill-opacity='0.71'/><circle cx='194.4' cy='7.6' r='0.68' fill-opacity='0.80'/><circle cx='31.2' cy='12.4' r='0.49' fill-opacity='0.90'/><circle cx='13.9' cy='-0.7' r='0.88' fill-opacity='0.81'/><circle cx='13.9' cy='40.3' r='0.88' fill-opacity='0.81'/><circle cx='52.1' cy='0.6' r='0.69' fill-opacity='0.48'/><circle cx='52.1' cy='41.6' r='0.69' fill-opacity='0.48'/><ellipse cx='54.3' cy='0.6' rx='1.10' ry='0.34' fill-opacity='0.29' transform='rotate%2844 54.3 0.6%29'/><circle cx='10.0' cy='19.0' r='0.65' fill-opacity='0.91'/><circle cx='211.9' cy='20.5' r='0.75' fill-opacity='0.70'/><circle cx='-0.8' cy='-0.2' r='0.83' fill-opacity='0.84'/><circle cx='-0.8' cy='40.8' r='0.83' fill-opacity='0.84'/><circle cx='330.2' cy='-0.2' r='0.83' fill-opacity='0.84'/><circle cx='330.2' cy='40.8' r='0.83' fill-opacity='0.84'/><circle cx='76.0' cy='11.9' r='0.48' fill-opacity='0.87'/><circle cx='280.2' cy='15.8' r='0.88' fill-opacity='0.92'/><ellipse cx='282.4' cy='15.8' rx='1.41' ry='0.44' fill-opacity='0.55' transform='rotate%2838 282.4 15.8%29'/><circle cx='301.3' cy='19.3' r='0.89' fill-opacity='0.67'/><ellipse cx='303.5' cy='19.3' rx='1.43' ry='0.45' fill-opacity='0.40' transform='rotate%28113 303.5 19.3%29'/><circle cx='257.7' cy='11.1' r='0.49' fill-opacity='0.63'/><circle cx='250.9' cy='4.8' r='0.56' fill-opacity='0.51'/><ellipse cx='253.1' cy='4.8' rx='0.90' ry='0.28' fill-opacity='0.30' transform='rotate%28143 253.1 4.8%29'/><circle cx='58.8' cy='22.9' r='0.65' fill-opacity='0.55'/><circle cx='43.4' cy='26.4' r='0.50' fill-opacity='0.68'/><ellipse cx='45.6' cy='26.4' rx='0.80' ry='0.25' fill-opacity='0.41' transform='rotate%2849 45.6 26.4%29'/><circle cx='321.4' cy='32.9' r='0.59' fill-opacity='0.94'/><ellipse cx='323.6' cy='32.9' rx='0.94' ry='0.29' fill-opacity='0.56' transform='rotate%2871 323.6 32.9%29'/><circle cx='282.8' cy='26.3' r='0.50' fill-opacity='0.99'/><ellipse cx='285.0' cy='26.3' rx='0.79' ry='0.25' fill-opacity='0.60' transform='rotate%2846 285.0 26.3%29'/><circle cx='255.8' cy='13.5' r='0.58' fill-opacity='0.49'/><ellipse cx='258.0' cy='13.5' rx='0.93' ry='0.29' fill-opacity='0.29' transform='rotate%28105 258.0 13.5%29'/><circle cx='80.4' cy='24.7' r='0.62' fill-opacity='0.70'/><circle cx='160.1' cy='23.6' r='0.84' fill-opacity='0.55'/><ellipse cx='162.3' cy='23.6' rx='1.34' ry='0.42' fill-opacity='0.33' transform='rotate%28164 162.3 23.6%29'/><circle cx='270.7' cy='10.2' r='0.54' fill-opacity='0.86'/><circle cx='65.1' cy='39.0' r='0.85' fill-opacity='0.78'/><circle cx='34.4' cy='1.6' r='0.88' fill-opacity='0.58'/><circle cx='34.4' cy='42.6' r='0.88' fill-opacity='0.58'/><circle cx='85.1' cy='33.8' r='0.72' fill-opacity='0.61'/><ellipse cx='87.3' cy='33.8' rx='1.15' ry='0.36' fill-opacity='0.37' transform='rotate%28130 87.3 33.8%29'/><circle cx='22.8' cy='9.4' r='0.70' fill-opacity='0.92'/><circle cx='92.8' cy='37.6' r='0.54' fill-opacity='0.46'/><circle cx='147.5' cy='2.5' r='0.53' fill-opacity='0.65'/><circle cx='43.6' cy='14.8' r='0.85' fill-opacity='0.99'/><circle cx='228.8' cy='24.0' r='0.51' fill-opacity='0.47'/><ellipse cx='231.0' cy='24.0' rx='0.82' ry='0.26' fill-opacity='0.28' transform='rotate%28164 231.0 24.0%29'/><circle cx='232.0' cy='-1.5' r='0.46' fill-opacity='0.80'/><circle cx='232.0' cy='39.5' r='0.46' fill-opacity='0.80'/><circle cx='241.8' cy='13.1' r='0.90' fill-opacity='0.49'/><circle cx='243.9' cy='36.9' r='0.78' fill-opacity='0.84'/><circle cx='302.9' cy='14.4' r='0.76' fill-opacity='0.95'/><circle cx='138.1' cy='32.4' r='0.84' fill-opacity='0.77'/></svg>");
-  --dusty-notes-more: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='331' height='41'><circle cx='306.1' cy='38.9' r='1.04' fill-opacity='0.50'/><circle cx='140.3' cy='21.7' r='0.58' fill-opacity='0.56'/><circle cx='73.2' cy='18.7' r='0.51' fill-opacity='0.50'/><circle cx='139.4' cy='21.0' r='0.94' fill-opacity='0.65'/><ellipse cx='141.6' cy='21.0' rx='1.50' ry='0.47' fill-opacity='0.39' transform='rotate%28141 141.6 21.0%29'/><circle cx='195.0' cy='27.0' r='0.87' fill-opacity='0.98'/><circle cx='251.5' cy='15.1' r='0.84' fill-opacity='0.81'/><circle cx='28.4' cy='19.4' r='0.93' fill-opacity='0.77'/><circle cx='212.6' cy='7.5' r='0.61' fill-opacity='0.63'/><circle cx='64.7' cy='4.7' r='0.56' fill-opacity='0.47'/><circle cx='189.6' cy='33.6' r='0.70' fill-opacity='0.65'/><circle cx='100.9' cy='31.9' r='0.83' fill-opacity='0.59'/><ellipse cx='103.1' cy='31.9' rx='1.33' ry='0.41' fill-opacity='0.36' transform='rotate%28141 103.1 31.9%29'/><circle cx='234.1' cy='34.0' r='0.64' fill-opacity='0.75'/><circle cx='196.2' cy='38.8' r='0.60' fill-opacity='0.99'/><ellipse cx='198.4' cy='38.8' rx='0.96' ry='0.30' fill-opacity='0.59' transform='rotate%2875 198.4 38.8%29'/><circle cx='7.7' cy='33.2' r='0.91' fill-opacity='0.99'/><circle cx='314.1' cy='22.1' r='1.09' fill-opacity='0.86'/><circle cx='322.5' cy='15.5' r='0.62' fill-opacity='0.49'/><circle cx='65.1' cy='38.3' r='1.07' fill-opacity='0.57'/><ellipse cx='67.3' cy='38.3' rx='1.71' ry='0.54' fill-opacity='0.34' transform='rotate%2895 67.3 38.3%29'/><circle cx='56.2' cy='22.3' r='0.99' fill-opacity='0.59'/><circle cx='298.2' cy='18.2' r='0.71' fill-opacity='0.94'/><circle cx='296.3' cy='28.2' r='0.75' fill-opacity='0.83'/><circle cx='211.7' cy='9.8' r='0.68' fill-opacity='0.68'/><circle cx='184.4' cy='22.5' r='1.00' fill-opacity='0.51'/><circle cx='110.1' cy='22.9' r='1.00' fill-opacity='0.59'/><circle cx='26.0' cy='23.0' r='0.83' fill-opacity='0.58'/><circle cx='155.8' cy='18.4' r='0.93' fill-opacity='0.45'/><circle cx='260.0' cy='5.8' r='1.02' fill-opacity='0.56'/><circle cx='57.3' cy='18.4' r='0.75' fill-opacity='0.49'/><circle cx='158.9' cy='28.2' r='0.82' fill-opacity='0.76'/><circle cx='98.6' cy='36.8' r='0.55' fill-opacity='0.93'/><circle cx='164.8' cy='31.9' r='0.90' fill-opacity='0.78'/><circle cx='105.8' cy='14.3' r='0.68' fill-opacity='0.98'/><circle cx='128.3' cy='17.2' r='0.99' fill-opacity='0.71'/><circle cx='84.6' cy='11.4' r='0.55' fill-opacity='0.57'/><circle cx='282.1' cy='20.6' r='0.57' fill-opacity='0.70'/><ellipse cx='284.3' cy='20.6' rx='0.91' ry='0.28' fill-opacity='0.42' transform='rotate%28102 284.3 20.6%29'/></svg>");
-  --dusty-notes-thick: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='331' height='41'><circle cx='225.7' cy='3.8' r='1.01' fill-opacity='0.91'/><circle cx='170.5' cy='25.9' r='0.83' fill-opacity='0.74'/><ellipse cx='172.7' cy='25.9' rx='1.32' ry='0.41' fill-opacity='0.44' transform='rotate%28123 172.7 25.9%29'/><circle cx='198.8' cy='11.6' r='0.83' fill-opacity='0.85'/><circle cx='317.6' cy='-1.2' r='1.18' fill-opacity='0.50'/><circle cx='317.6' cy='39.8' r='1.18' fill-opacity='0.50'/><ellipse cx='319.8' cy='39.8' rx='1.89' ry='0.59' fill-opacity='0.30' transform='rotate%2852 319.8 39.8%29'/><circle cx='119.5' cy='28.9' r='1.17' fill-opacity='0.76'/><circle cx='189.7' cy='1.4' r='0.94' fill-opacity='0.57'/><circle cx='189.7' cy='42.4' r='0.94' fill-opacity='0.57'/><circle cx='2.9' cy='26.9' r='1.23' fill-opacity='0.49'/><circle cx='7.8' cy='14.4' r='0.67' fill-opacity='0.92'/><circle cx='296.8' cy='8.9' r='1.09' fill-opacity='0.83'/><circle cx='303.3' cy='25.6' r='0.76' fill-opacity='0.84'/><circle cx='70.5' cy='25.3' r='0.59' fill-opacity='0.70'/><circle cx='0.8' cy='26.6' r='0.62' fill-opacity='0.81'/><circle cx='331.8' cy='26.6' r='0.62' fill-opacity='0.81'/><circle cx='9.7' cy='-0.0' r='0.60' fill-opacity='0.54'/><circle cx='9.7' cy='41.0' r='0.60' fill-opacity='0.54'/><circle cx='81.1' cy='21.7' r='0.91' fill-opacity='0.77'/><circle cx='97.4' cy='8.7' r='1.07' fill-opacity='0.69'/><circle cx='303.2' cy='0.3' r='0.76' fill-opacity='0.76'/><circle cx='303.2' cy='41.3' r='0.76' fill-opacity='0.76'/><ellipse cx='305.4' cy='0.3' rx='1.21' ry='0.38' fill-opacity='0.46' transform='rotate%28136 305.4 0.3%29'/><circle cx='132.8' cy='13.0' r='0.70' fill-opacity='0.98'/><ellipse cx='135.0' cy='13.0' rx='1.11' ry='0.35' fill-opacity='0.59' transform='rotate%28148 135.0 13.0%29'/><circle cx='233.2' cy='36.8' r='1.08' fill-opacity='0.64'/><circle cx='305.1' cy='1.7' r='1.19' fill-opacity='0.82'/><circle cx='305.1' cy='42.7' r='1.19' fill-opacity='0.82'/><ellipse cx='307.3' cy='1.7' rx='1.90' ry='0.59' fill-opacity='0.49' transform='rotate%28174 307.3 1.7%29'/><circle cx='99.2' cy='0.2' r='0.75' fill-opacity='0.73'/><circle cx='99.2' cy='41.2' r='0.75' fill-opacity='0.73'/><ellipse cx='101.4' cy='0.2' rx='1.20' ry='0.38' fill-opacity='0.44' transform='rotate%28107 101.4 0.2%29'/><circle cx='147.1' cy='13.6' r='1.12' fill-opacity='0.79'/><circle cx='287.9' cy='35.3' r='1.25' fill-opacity='0.92'/><circle cx='22.7' cy='18.3' r='1.01' fill-opacity='0.98'/><circle cx='190.1' cy='3.5' r='1.04' fill-opacity='0.47'/><ellipse cx='192.3' cy='3.5' rx='1.66' ry='0.52' fill-opacity='0.28' transform='rotate%288 192.3 3.5%29'/><circle cx='242.5' cy='38.6' r='1.00' fill-opacity='0.50'/><circle cx='57.7' cy='29.1' r='1.06' fill-opacity='0.97'/><ellipse cx='59.9' cy='29.1' rx='1.69' ry='0.53' fill-opacity='0.58' transform='rotate%2842 59.9 29.1%29'/><circle cx='105.7' cy='3.1' r='1.26' fill-opacity='0.79'/><ellipse cx='107.9' cy='3.1' rx='2.01' ry='0.63' fill-opacity='0.48' transform='rotate%2886 107.9 3.1%29'/><circle cx='32.7' cy='-1.5' r='0.82' fill-opacity='0.45'/><circle cx='32.7' cy='39.5' r='0.82' fill-opacity='0.45'/><circle cx='109.4' cy='26.6' r='1.14' fill-opacity='0.49'/><circle cx='314.5' cy='9.3' r='0.74' fill-opacity='0.82'/><ellipse cx='316.7' cy='9.3' rx='1.18' ry='0.37' fill-opacity='0.49' transform='rotate%28148 316.7 9.3%29'/><circle cx='265.5' cy='38.8' r='1.17' fill-opacity='0.77'/><circle cx='177.4' cy='26.1' r='1.28' fill-opacity='0.53'/><circle cx='148.9' cy='10.1' r='0.67' fill-opacity='0.88'/><circle cx='228.1' cy='10.5' r='0.91' fill-opacity='0.54'/><ellipse cx='230.3' cy='10.5' rx='1.46' ry='0.45' fill-opacity='0.32' transform='rotate%2824 230.3 10.5%29'/><circle cx='214.8' cy='34.8' r='0.98' fill-opacity='0.88'/><ellipse cx='217.0' cy='34.8' rx='1.57' ry='0.49' fill-opacity='0.53' transform='rotate%2893 217.0 34.8%29'/><circle cx='46.2' cy='21.5' r='0.74' fill-opacity='0.59'/><circle cx='181.5' cy='10.0' r='0.92' fill-opacity='0.61'/><circle cx='131.6' cy='34.5' r='1.00' fill-opacity='0.81'/><circle cx='194.1' cy='2.6' r='1.14' fill-opacity='0.79'/><ellipse cx='196.3' cy='2.6' rx='1.83' ry='0.57' fill-opacity='0.47' transform='rotate%2889 196.3 2.6%29'/><circle cx='314.8' cy='26.8' r='0.96' fill-opacity='0.74'/><ellipse cx='317.0' cy='26.8' rx='1.54' ry='0.48' fill-opacity='0.45' transform='rotate%2889 317.0 26.8%29'/><circle cx='143.3' cy='26.4' r='0.82' fill-opacity='0.53'/><circle cx='82.3' cy='9.2' r='0.88' fill-opacity='0.97'/><circle cx='46.8' cy='3.9' r='0.93' fill-opacity='0.48'/><ellipse cx='49.0' cy='3.9' rx='1.48' ry='0.46' fill-opacity='0.29' transform='rotate%2820 49.0 3.9%29'/><circle cx='286.0' cy='36.3' r='1.20' fill-opacity='0.81'/><ellipse cx='288.2' cy='36.3' rx='1.92' ry='0.60' fill-opacity='0.49' transform='rotate%2850 288.2 36.3%29'/><circle cx='274.1' cy='1.7' r='0.92' fill-opacity='0.89'/><circle cx='274.1' cy='42.7' r='0.92' fill-opacity='0.89'/><circle cx='114.8' cy='26.1' r='1.04' fill-opacity='0.53'/></svg>");
-  --dusty-notes-speck: #7a5c30;
-  --dusty-notes-tint: #b0893f;
-}
-
-.theme-dark {
-  --dusty-notes-speck: #d2b47e;
-  --dusty-notes-tint: #c9a66b;
-}
-
 /* Each level of dust yellows a note's name in the file explorer more and scatters more specks over it. */
 .nav-file-title[data-dust] {
   position: relative;
@@ -19,17 +5,17 @@ body {
 }
 
 .nav-file-title[data-dust="1"] {
-  color: color-mix(in srgb, var(--nav-item-color) 75%, var(--dusty-notes-tint));
+  color: color-mix(in srgb, var(--nav-item-color) 75%, #b0893f);
 }
 
 .nav-file-title[data-dust="2"] {
-  color: color-mix(in srgb, var(--nav-item-color) 55%, var(--dusty-notes-tint));
-  background-color: color-mix(in srgb, transparent 94%, var(--dusty-notes-tint));
+  color: color-mix(in srgb, var(--nav-item-color) 55%, #a07a35);
+  background-color: rgba(176, 137, 63, 0.05);
 }
 
 .nav-file-title[data-dust="3"] {
-  color: color-mix(in srgb, var(--nav-item-color) 40%, var(--dusty-notes-tint));
-  background-color: color-mix(in srgb, transparent 89%, var(--dusty-notes-tint));
+  color: color-mix(in srgb, var(--nav-item-color) 40%, #8c6a2f);
+  background-color: rgba(176, 137, 63, 0.1);
 }
 
 .nav-file-title[data-dust]::after {
@@ -38,29 +24,22 @@ body {
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  background-color: var(--dusty-notes-speck);
-  mask-image: var(--dusty-notes-light);
-  mask-size: 331px 41px;
-  opacity: 0.6;
+  background-image:
+    radial-gradient(circle, rgba(130, 100, 55, 0.7) 0.8px, transparent 1.3px),
+    radial-gradient(circle, rgba(130, 100, 55, 0.55) 0.6px, transparent 1.1px),
+    radial-gradient(circle, rgba(150, 120, 70, 0.6) 1px, transparent 1.5px);
+  background-size: 29px 13px, 41px 19px, 53px 23px;
+  background-position: 4px 3px, 19px 9px, 33px 14px;
+  opacity: 0.3;
 }
 
 .nav-file-title[data-dust="2"]::after {
-  mask-image: var(--dusty-notes-light), var(--dusty-notes-more);
-  opacity: 0.75;
+  opacity: 0.6;
 }
 
 .nav-file-title[data-dust="3"]::after {
-  mask-image: var(--dusty-notes-light), var(--dusty-notes-more), var(--dusty-notes-thick);
   opacity: 0.9;
-}
-
-/* Neighbouring rows show different parts of the tile. */
-.nav-file:nth-child(3n + 2) > .nav-file-title::after {
-  mask-position: -113px -17px;
-}
-
-.nav-file:nth-child(3n) > .nav-file-title::after {
-  mask-position: -229px -7px;
+  background-size: 17px 9px, 29px 13px, 37px 17px;
 }
 
 /* Opening a dusty note blows its specks off to the right and its name back to clean. */
