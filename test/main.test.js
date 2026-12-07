@@ -24,8 +24,10 @@ function fakePlugin(daysAgo, data, properties = {}) {
   const files = Object.entries(daysAgo).map(([file, days]) => ({ path: file, extension: file.split('.').pop(), stat: { mtime: NOW - days * DAY } }));
   const items = Object.fromEntries(files.map((file) => [file.path, { file, selfEl: { dataset: {}, classList: new Set() } }]));
   items['Folder'] = { file: { path: 'Folder' }, selfEl: { dataset: {} } };
-  Object.values(items).forEach(({ selfEl }) => { if (selfEl.classList) selfEl.classList.contains = selfEl.classList.has; });
+  Object.values(items).forEach(({ selfEl }) => { if (selfEl.classList) Object.assign(selfEl.classList, { contains: selfEl.classList.has, remove: selfEl.classList.delete }); });
   const opened = [];
+  // The note views open, each with the file it shows.
+  const notes = [];
   const app = {
     vault: { on() {}, getMarkdownFiles: () => files.filter((file) => file.extension === 'md'), adapter: {} },
     metadataCache: { on() {}, getFileCache: (file) => (properties[file.path] ? { frontmatter: properties[file.path] } : null) },
@@ -33,14 +35,14 @@ function fakePlugin(daysAgo, data, properties = {}) {
     workspace: {
       on() {},
       onLayoutReady: (fn) => fn(),
-      getLeavesOfType: () => [{ view: { fileItems: items } }],
+      getLeavesOfType: (type) => (type === 'markdown' ? notes : [{ view: { fileItems: items } }]),
       getLeaf: () => ({ openFile: async (file) => opened.push(file.path) })
     }
   };
   const plugin = new DustyNotes(app);
   plugin.data = data;
   const dust = (file) => items[file].selfEl.dataset.dust;
-  return { plugin, items, files, opened, dust, properties };
+  return { plugin, items, files, opened, dust, properties, notes };
 }
 
 test('dust thickens at one three and six times the days', () => {
@@ -69,6 +71,21 @@ test('opening a dusty note blows the dust off and remembers when', async () => {
   assert.deepEqual(classes, ['+dusty-notes-blowing', '-dusty-notes-blowing']);
   assert.equal(dust('Old.md'), undefined);
   assert.ok(plugin.saved.opened['Old.md'] >= NOW);
+});
+
+test("a page's dust is by when its note changed whoever opened it and typing lifts it", async () => {
+  const { plugin, files, notes } = fakePlugin({ 'Old.md': 400, 'Middling.md': 40 }, { opened: { 'Old.md': NOW } });
+  await plugin.onload();
+  const page = (file) => ({ view: { file, contentEl: { dataset: {}, classList: { add() {}, remove() {}, contains: () => false } } } });
+  notes.push(page(files[0]), page(files[1]));
+  files.forEach((file) => plugin.noteOpened(file));
+  assert.deepEqual(notes.map((note) => note.view.contentEl.dataset.dust), ['3', undefined]);
+  plugin.blowPageDust(files[0]);
+  assert.equal(notes[0].view.contentEl.dataset.dust, undefined);
+
+  plugin.settings.noteDust = false;
+  plugin.noteOpened(files[0]);
+  assert.equal(notes[0].view.contentEl.dataset.dust, undefined);
 });
 
 test('keeps when notes were opened through a rename and forgets them when deleted, in folders too', async () => {
@@ -130,9 +147,8 @@ test("a folder's rule counts from when its notes changed, the deepest folder's w
 });
 
 test('marking a note as reviewed sets its property to today and blows its dust off', async () => {
-  const { plugin, files, properties, items, dust } = fakePlugin({ 'Doc.md': 400 }, { settings: { by: 'changed' } });
+  const { plugin, files, properties, dust } = fakePlugin({ 'Doc.md': 400 }, { settings: { by: 'changed' } });
   await plugin.onload();
-  items['Doc.md'].selfEl.classList = { add() {}, remove() {}, contains: () => false };
   await plugin.markReviewed(files[0]);
   const today = new Date();
   assert.equal(properties['Doc.md'].reviewed, `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);

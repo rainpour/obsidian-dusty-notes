@@ -70,3 +70,51 @@
     opacity: 0;
   }
 }
+
+/* A note unchanged for long shows specks over the top of its text and they scroll away with it. */
+.markdown-reading-view > .markdown-preview-view {
+  position: relative;
+}
+
+.view-content[data-dust] :is(.markdown-source-view > .cm-editor > .cm-scroller, .markdown-reading-view > .markdown-preview-view)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 160px;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(130, 100, 55, 0.7) 0.9px, transparent 1.4px),
+    radial-gradient(circle, rgba(130, 100, 55, 0.55) 0.7px, transparent 1.2px),
+    radial-gradient(circle, rgba(150, 120, 70, 0.6) 1.1px, transparent 1.6px),
+    linear-gradient(rgba(176, 137, 63, 0.08), transparent);
+  background-size: 37px 23px, 53px 31px, 71px 41px, 100% 100%;
+  background-position: 5px 4px, 23px 13px, 41px 27px, 0 0;
+  mask-image: linear-gradient(black 30%, transparent);
+  opacity: 0.6;
+}
+
+.view-content[data-dust="3"] :is(.cm-scroller, .markdown-preview-view)::before {
+  opacity: 0.9;
+  background-size: 23px 15px, 37px 23px, 47px 29px, 100% 100%;
+}
+
+/* Typing in a dusty note lifts its specks up and away. */
+.view-content.dusty-notes-blowing :is(.cm-scroller, .markdown-preview-view)::before {
+  animation: dusty-notes-lift 0.9s ease-in forwards;
+}
+
+@keyframes dusty-notes-lift {
+  to {
+    transform: translateY(-24px);
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-content.dusty-notes-blowing :is(.cm-scroller, .markdown-preview-view)::before {
+    animation: none;
+    opacity: 0;
+  }
+}

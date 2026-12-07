@@ -14,11 +14,14 @@ const DEFAULT_SETTINGS = {
   dateProperties: 'reviewed, updated, modified',
   reviewProperty: 'reviewed',
   ownerProperty: 'owner',
-  git: false
+  git: false,
+  noteDust: true
 };
 const BY = { opened: 'Opened', changed: 'Changed or reviewed' };
 // Dust thickens at these multiples of a rule's dustAfterDays.
 const LEVELS = [1, 3, 6];
+// A page shows dust from this level so a note you read but never edit isn't always dusty.
+const PAGE_LEVEL = 2;
 // As long as styles.css takes to blow the dust off.
 const BLOW_MS = 900;
 
@@ -84,6 +87,7 @@ class DustyNotesPlugin extends Plugin {
       if (file instanceof TFile && file.extension === 'md') menu.addItem((item) => item.setTitle('Mark as reviewed').setIcon('check').onClick(() => this.markReviewed(file)));
     }));
     this.registerEvent(this.app.workspace.on('file-open', (file) => file && this.noteOpened(file)));
+    this.registerEvent(this.app.workspace.on('editor-change', (editor, info) => info?.file && this.blowPageDust(info.file)));
     this.registerEvent(this.app.vault.on('rename', (file, oldPath) => this.notesMoved(oldPath, file.path)));
     this.registerEvent(this.app.vault.on('delete', (file) => this.notesMoved(file.path, null)));
     this.registerEvent(this.app.vault.on('create', () => this.dustSoon()));
@@ -96,6 +100,7 @@ class DustyNotesPlugin extends Plugin {
 
   onunload() {
     this.titles().forEach(([, el]) => delete el.dataset.dust);
+    this.clearNoteDust();
   }
 
   // The rule of the deepest folder the note's in, or the vault's.
@@ -105,35 +110,61 @@ class DustyNotesPlugin extends Plugin {
     return this.settings.rules.filter(inFolder).sort((a, b) => b.folder.length - a.folder.length)[0] ?? this.settings;
   }
 
-  // The latest of when it changed, by Git where it's committed, a date in its properties, and when it was opened if its
-  // rule counts that. Until it's opened with the plugin on a note counts from when it changed.
-  touchedAt(file) {
+  // The latest of when it changed, by Git where it's committed, a date in its properties, and when it was opened if it's
+  // counted by that. Until it's opened with the plugin on a note counts from when it changed.
+  touchedAt(file, by = this.ruleFor(file.path).by) {
     const properties = this.app.metadataCache.getFileCache(file)?.frontmatter ?? {};
     const dates = this.settings.dateProperties.split(',').map((name) => Date.parse(properties[name.trim()])).filter(Number.isFinite);
-    const opened = this.ruleFor(file.path).by === 'opened' ? (this.opened[file.path] ?? 0) : 0;
+    const opened = by === 'opened' ? (this.opened[file.path] ?? 0) : 0;
 
     return Math.max(this.committed.get(file.path) ?? file.stat.mtime, opened, ...dates);
   }
 
   // A note with dust: never in its properties never gathers any.
-  levelOf(file, now = Date.now()) {
+  levelOf(file, now = Date.now(), by) {
     const dust = this.app.metadataCache.getFileCache(file)?.frontmatter?.dust;
     if (dust === 'never' || dust === false) return 0;
 
-    return dustLevel(this.touchedAt(file), now, this.ruleFor(file.path).dustAfterDays);
+    return dustLevel(this.touchedAt(file, by), now, this.ruleFor(file.path).dustAfterDays);
   }
 
   noteOpened(file) {
     const dusty = this.levelOf(file) > 0;
+    this.dustPage(file);
     this.opened[file.path] = Date.now();
     this.save();
     if (this.ruleFor(file.path).by === 'opened') this.clean(file, dusty);
+  }
+
+  // A page's dust is by when the note changed or was reviewed whoever opened it.
+  dustPage(file) {
+    const level = this.levelOf(file, Date.now(), 'changed');
+    for (const el of this.noteEls(file.path)) {
+      if (this.settings.noteDust && level >= PAGE_LEVEL) el.dataset.dust = String(level);
+      else delete el.dataset.dust;
+    }
+  }
+
+  blowPageDust(file) {
+    this.noteEls(file.path).filter((el) => el.dataset.dust && !el.classList.contains('dusty-notes-blowing')).forEach((el) => this.blowOff(el));
+  }
+
+  clearNoteDust() {
+    this.noteEls().forEach((el) => delete el.dataset.dust);
+  }
+
+  // Each note view's content element or only those showing the file at the path.
+  noteEls(path) {
+    return this.app.workspace.getLeavesOfType('markdown')
+      .filter((leaf) => leaf.view.file && (!path || leaf.view.file.path === path))
+      .map((leaf) => leaf.view.contentEl);
   }
 
   async markReviewed(file) {
     const dusty = this.levelOf(file) > 0;
     await this.app.fileManager.processFrontMatter(file, (properties) => { properties[this.settings.reviewProperty] = isoDate(new Date()); });
     this.clean(file, dusty);
+    this.blowPageDust(file);
   }
 
   clean(file, dusty) {
@@ -308,6 +339,15 @@ class DustyNotesSettingTab extends PluginSettingTab {
         settings.rules.push({ folder: '', by: 'changed', dustAfterDays: 90 });
         this.changed();
         this.display();
+      }));
+
+    new Setting(containerEl)
+      .setName('Dust at the top of notes')
+      .setDesc(`A note unchanged for ${LEVELS[PAGE_LEVEL - 1]} times as long shows dust above its text until you type in it.`)
+      .addToggle((toggle) => toggle.setValue(settings.noteDust).onChange((value) => {
+        settings.noteDust = value;
+        plugin.save();
+        if (!value) plugin.clearNoteDust();
       }));
 
     new Setting(containerEl).setName('Properties').setHeading();

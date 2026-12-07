@@ -6,6 +6,7 @@ Notes you haven't opened in a while gather dust in Obsidian's file explorer. Ope
 
 - **Dust builds up.** A note gets a light dusting after 30 days without opening it. It's dustier after 90 days and thick with dust after 180.
 - **Opening a note cleans it.** The specks drift off and its name goes back to normal.
+- **Dust on the page.** A note that hasn't changed or been reviewed in 3 times the days before dust starts shows dust over the top of its text. It's the same for everyone who opens it. Typing lifts it away.
 - **Rediscover old notes.** **Open a dusty note** opens a random one and **List dusty notes** lists them all.
 - **It works from day one.** Until you've opened a note with the plugin on, its dust counts from when it last changed.
 
@@ -26,6 +27,7 @@ A team can see which docs are out of date. Docs gather dust by when they last ch
 - **Count from when a note was** opened or changed or reviewed.
 - **Folders** each have their own rule.
 - **Dates**, **Reviewed** and **Owner** name the properties the plugin reads and writes.
+- **Dust at the top of notes** shows dust above the text of a note that hasn't changed in a long while.
 - **Use Git history** counts notes from their last commit.
 
 ## Privacy
