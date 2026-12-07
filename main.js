@@ -22,7 +22,7 @@ const DEFAULT_SETTINGS = {
 const BY = { opened: 'Opened', changed: 'Changed or reviewed' };
 // Dust thickens at these multiples of a rule's dustAfterDays.
 const LEVELS = [1, 3, 6];
-// A page shows dust from this level so a note you read but never edit isn't always dusty.
+// A page shows dust from this level so a note you read but never edit isn't always dusty, unless its rule counts by changes.
 const PAGE_LEVEL = 2;
 // As long as styles.css takes to blow the dust off.
 const BLOW_MS = 900;
@@ -32,6 +32,13 @@ function dustLevel(touched, now, dustAfterDays) {
   const days = (now - touched) / DAY;
 
   return LEVELS.filter((times) => days >= times * dustAfterDays).length;
+}
+
+// The paths of the folders a file is in, the outermost first.
+function folderPaths(path) {
+  const parts = path.split('/').slice(0, -1);
+
+  return parts.map((_, i) => parts.slice(0, i + 1).join('/'));
 }
 
 // The date as YYYY-MM-DD in local time as a property holds it.
@@ -148,8 +155,9 @@ class DustyNotesPlugin extends Plugin {
   // A page's dust is by when the note changed or was reviewed whoever opened it.
   dustPage(file) {
     const level = this.levelOf(file, Date.now(), 'changed');
+    const from = this.ruleFor(file.path).by === 'changed' ? 1 : PAGE_LEVEL;
     for (const el of this.noteEls(file.path)) {
-      if (this.settings.noteDust && level >= PAGE_LEVEL) el.dataset.dust = String(level);
+      if (this.settings.noteDust && level >= from) el.dataset.dust = String(level);
       else delete el.dataset.dust;
     }
   }
@@ -178,6 +186,8 @@ class DustyNotesPlugin extends Plugin {
 
   clean(file, dusty) {
     this.titles(file.path).forEach(([, el]) => (dusty ? this.blowOff(el) : delete el.dataset.dust));
+    // Its folders are as dusty as their cleanest note so they're clean now too.
+    folderPaths(file.path).flatMap((path) => this.titles(path)).filter(([, el]) => el.dataset.dust).forEach(([, el]) => this.blowOff(el));
   }
 
   blowOff(el) {
@@ -214,23 +224,34 @@ class DustyNotesPlugin extends Plugin {
 
   // Leaves a note blowing its dust off alone, as opening it changes the layout, which dusts the explorer again.
   dustExplorer() {
-    const now = Date.now();
+    const levels = this.dustLevels(Date.now());
     for (const [file, el] of this.titles()) {
       if (el.classList.contains('dusty-notes-blowing')) continue;
 
-      const level = file.extension === 'md' ? this.levelOf(file, now) : 0;
+      const level = levels.get(file.path);
       if (level) el.dataset.dust = String(level);
       else delete el.dataset.dust;
     }
   }
 
-  // Each file explorer's [file, title element], or only the file's at the path.
+  // Each note's level and each folder's by path, a folder only as dusty as its cleanest note.
+  dustLevels(now) {
+    const levels = new Map();
+    for (const file of this.app.vault.getMarkdownFiles()) {
+      const level = this.levelOf(file, now);
+      levels.set(file.path, level);
+      folderPaths(file.path).forEach((folder) => levels.set(folder, Math.min(levels.get(folder) ?? level, level)));
+    }
+    return levels;
+  }
+
+  // Each file explorer's [file or folder, title element], or only the one's at the path.
   titles(path) {
     return this.app.workspace.getLeavesOfType('file-explorer').flatMap((leaf) => {
       const items = leaf.view.fileItems ?? {};
       const found = path ? [items[path]] : Object.values(items);
 
-      return found.filter((item) => item?.file?.stat).map((item) => [item.file, item.selfEl ?? item.titleEl]);
+      return found.filter((item) => item?.file).map((item) => [item.file, item.selfEl ?? item.titleEl]);
     });
   }
 

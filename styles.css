@@ -1,24 +1,24 @@
-/* Each level of dust yellows a note's name in the file explorer more and scatters more specks over it. */
-.nav-file-title[data-dust] {
+/* Each level of dust yellows a note's name or a folder's in the file explorer more and scatters more specks over it. */
+:is(.nav-file-title, .nav-folder-title)[data-dust] {
   position: relative;
   transition: color 0.6s ease, background-color 0.6s ease;
 }
 
-.nav-file-title[data-dust="1"] {
+:is(.nav-file-title, .nav-folder-title)[data-dust="1"] {
   color: color-mix(in srgb, var(--nav-item-color) 75%, #b0893f);
 }
 
-.nav-file-title[data-dust="2"] {
+:is(.nav-file-title, .nav-folder-title)[data-dust="2"] {
   color: color-mix(in srgb, var(--nav-item-color) 55%, #a07a35);
   background-color: rgba(176, 137, 63, 0.05);
 }
 
-.nav-file-title[data-dust="3"] {
+:is(.nav-file-title, .nav-folder-title)[data-dust="3"] {
   color: color-mix(in srgb, var(--nav-item-color) 40%, #8c6a2f);
   background-color: rgba(176, 137, 63, 0.1);
 }
 
-.nav-file-title[data-dust]::after {
+:is(.nav-file-title, .nav-folder-title)[data-dust]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -33,22 +33,22 @@
   opacity: 0.3;
 }
 
-.nav-file-title[data-dust="2"]::after {
+:is(.nav-file-title, .nav-folder-title)[data-dust="2"]::after {
   opacity: 0.6;
 }
 
-.nav-file-title[data-dust="3"]::after {
+:is(.nav-file-title, .nav-folder-title)[data-dust="3"]::after {
   opacity: 0.9;
   background-size: 17px 9px, 29px 13px, 37px 17px;
 }
 
 /* Opening a dusty note blows its specks off to the right and its name back to clean. */
-.nav-file-title.dusty-notes-blowing {
+:is(.nav-file-title, .nav-folder-title).dusty-notes-blowing {
   color: var(--nav-item-color);
   background-color: transparent;
 }
 
-.nav-file-title.dusty-notes-blowing::after {
+:is(.nav-file-title, .nav-folder-title).dusty-notes-blowing::after {
   animation: dusty-notes-blow 0.9s ease-in forwards;
 }
 
@@ -65,7 +65,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-file-title.dusty-notes-blowing::after {
+  :is(.nav-file-title, .nav-folder-title).dusty-notes-blowing::after {
     animation: none;
     opacity: 0;
   }
@@ -92,6 +92,10 @@
   background-position: 5px 4px, 23px 13px, 41px 27px, 0 0;
   mask-image: linear-gradient(black 30%, transparent);
   opacity: 0.6;
+}
+
+.view-content[data-dust="1"] :is(.cm-scroller, .markdown-preview-view)::before {
+  opacity: 0.3;
 }
 
 .view-content[data-dust="3"] :is(.cm-scroller, .markdown-preview-view)::before {

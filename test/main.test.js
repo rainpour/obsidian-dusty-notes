@@ -19,11 +19,12 @@ const { Notice } = require('./obsidian');
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.now();
 
-// A vault of notes last changed the days ago, by path, with one file explorer of their titles, and their properties.
+// A vault of notes last changed the days ago, by path, with one file explorer of their titles and their folders', and their properties.
 function fakePlugin(daysAgo, data, properties = {}) {
   const files = Object.entries(daysAgo).map(([file, days]) => ({ path: file, extension: file.split('.').pop(), stat: { mtime: NOW - days * DAY } }));
   const items = Object.fromEntries(files.map((file) => [file.path, { file, selfEl: { dataset: {}, classList: new Set() } }]));
-  items['Folder'] = { file: { path: 'Folder' }, selfEl: { dataset: {} } };
+  const folders = files.flatMap(({ path: file }) => file.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/')));
+  ['Folder', ...folders].forEach((folder) => { items[folder] = { file: { path: folder }, selfEl: { dataset: {}, classList: new Set() } }; });
   Object.values(items).forEach(({ selfEl }) => { if (selfEl.classList) Object.assign(selfEl.classList, { contains: selfEl.classList.has, remove: selfEl.classList.delete }); });
   const opened = [];
   // The note views open, each with the file it shows.
@@ -56,6 +57,14 @@ test('dusts notes in the file explorer by when they last changed but not other f
   assert.deepEqual(['Fresh.md', 'Old.md', 'Older.md', 'Oldest.md', 'Photo.png', 'Folder'].map(dust), [undefined, '1', '2', '3', undefined, undefined]);
 });
 
+test('a folder is as dusty as its cleanest note and opening one of its notes blows its dust off', async () => {
+  const { plugin, files, dust } = fakePlugin({ 'Attic/Old.md': 400, 'Attic/Box/Older.md': 100, 'Shelf/Old.md': 400, 'Shelf/New.md': 1, 'Shelf/Photo.png': 400 });
+  await plugin.onload();
+  assert.deepEqual(['Attic', 'Attic/Box', 'Shelf', 'Folder'].map(dust), ['2', '2', undefined, undefined]);
+  plugin.noteOpened(files[1]);
+  assert.deepEqual(['Attic', 'Attic/Box', 'Attic/Old.md'].map(dust), [undefined, undefined, '3']);
+});
+
 test('a note opened since it changed counts from when it was opened', async () => {
   const { plugin, dust } = fakePlugin({ 'Old.md': 400 }, { opened: { 'Old.md': NOW - 5 * DAY } });
   await plugin.onload();
@@ -86,6 +95,15 @@ test("a page's dust is by when its note changed whoever opened it and typing lif
   plugin.settings.noteDust = false;
   plugin.noteOpened(files[0]);
   assert.equal(notes[0].view.contentEl.dataset.dust, undefined);
+});
+
+test("a page shows dust from the first level when its note's rule counts by changes", async () => {
+  const rules = [{ folder: 'Docs', by: 'changed', dustAfterDays: 30 }];
+  const { plugin, files, notes } = fakePlugin({ 'Docs/Old.md': 40, 'Old.md': 40 }, { settings: { rules } });
+  await plugin.onload();
+  notes.push(...files.map((file) => ({ view: { file, contentEl: { dataset: {} } } })));
+  files.forEach((file) => plugin.dustPage(file));
+  assert.deepEqual(notes.map((note) => note.view.contentEl.dataset.dust), ['1', undefined]);
 });
 
 test('keeps when notes were opened through a rename and forgets them when deleted, in folders too', async () => {
