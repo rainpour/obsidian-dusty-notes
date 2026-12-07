@@ -1,7 +1,7 @@
 {
   "id": "dusty-notes",
   "name": "Dusty Notes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.4.0",
   "description": "Notes you haven't opened in a while gather dust in the file explorer. Open one to blow the dust off. For docs, see what's out of date by when it last changed or was reviewed.",
   "author": "Raindown",
