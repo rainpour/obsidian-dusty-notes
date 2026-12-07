@@ -2,6 +2,8 @@
 
 Notes you haven't opened in a while gather dust in Obsidian's file explorer. Open one to blow the dust off.
 
+![Clicking three dusty notes in the file explorer blows their dust off](docs/dusty-notes.gif)
+
 - **Dust builds up.** A note gets a light dusting after 30 days without opening it. It's dustier after 90 days and thick with dust after 180.
 - **Opening a note cleans it.** The specks drift off and its name goes back to normal.
 - **Rediscover old notes.** **Open a dusty note** opens a random one and **List dusty notes** lists them all.
